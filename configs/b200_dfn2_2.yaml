@@ -1,0 +1,39 @@
+# DFN ViT-B-16 Fine-tuning — 1단계 (전체 데이터셋, lr=2e-6)
+# b200_dfn2.yaml 대비 lr만 낮춤 (보수적 학습)
+# Usage: cd train && python train_onecycle.py --config ../configs/b200_dfn2_2.yaml
+
+model_name: ViT-B-16
+pretrained: dfn2b
+model_kwargs:
+  force_quick_gelu: true
+
+# ── 데이터 경로 ────────────────────────────────────────────
+data_root: /path/to/track1_datasets
+# train_jsonl: /path/to/track1_datasets/splits/all_train.jsonl
+# val_jsonl:   /path/to/track1_datasets/splits/all_val.jsonl
+
+# ── 체크포인트 저장 경로 ───────────────────────────────────
+checkpoint_dir: /path/to/checkpoints/b200-dfn-clip-b16-lr2e6
+
+# ── Mixed Precision ────────────────────────────────────────
+precision: bf16
+
+# ── 이미지 인코더 Freeze ───────────────────────────────────
+freeze_image_encoder: false
+
+# ── 학습 하이퍼파라미터 ────────────────────────────────────
+lr: 2.0e-6
+weight_decay: 0.05
+epochs: 50
+seed: 42
+image_size: 224
+
+# ── 배치 크기 ──────────────────────────────────────────────
+batch_size: 3350
+val_batch_size: 3350
+num_workers: 32
+
+# ── LR 스케줄러 ────────────────────────────────────────────
+scheduler: onecycle
+warmup_ratio: 0.05
+min_lr_ratio: 0.001

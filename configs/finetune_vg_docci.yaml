@@ -1,0 +1,49 @@
+# VG + DOCCI 2단계 파인튜닝 config — 팀 최고 점수(0.5983) 모델
+# 1단계(b200_dfn2.yaml)로 학습한 best.pt에서 시작해 object-level 캡션 스타일에 특화
+# Usage: cd train && python train_finetune.py --config ../configs/finetune_vg_docci.yaml
+
+model_name: ViT-B-16
+pretrained: dfn2b
+model_kwargs:
+  force_quick_gelu: true
+
+# ── 데이터 ────────────────────────────────────────────────
+data_root: /path/to/track1_datasets
+train_jsonl: /path/to/track1_datasets/splits/vg_docci_train.jsonl
+# val은 전체 val 사용 (생략 시 {data_root}/splits/all_val.jsonl 자동 사용)
+# val_jsonl: /path/to/track1_datasets/splits/all_val.jsonl
+
+# ── 초기 가중치 (1단계 학습된 best.pt에서 시작) ────────────
+init_checkpoint: /path/to/checkpoints/b200-dfn-clip-b16/best.pt
+
+# ── 체크포인트 저장 경로 ─────────────────────────────────────
+checkpoint_dir: /path/to/checkpoints/finetune-vg-docci
+
+# ── Precision ────────────────────────────────────────────────
+precision: bf16
+
+# ── Image Encoder Freeze ─────────────────────────────────────
+freeze_image_encoder: false
+
+# ── 학습 하이퍼파라미터 ──────────────────────────────────────
+# fine-tuning이므로 lr을 1단계(2e-5)의 1/4로 낮춤
+lr: 5.0e-6
+weight_decay: 0.05
+epochs: 50
+seed: 42
+image_size: 224
+
+# ── 배치 크기 ────────────────────────────────────────────────
+# 121,696 samples / 3300 ≈ 36 steps/epoch
+batch_size: 3300
+val_batch_size: 256
+num_workers: 32
+
+# ── LR 스케줄러 ──────────────────────────────────────────────
+scheduler: cosine
+warmup_ratio: 0.05
+min_lr_ratio: 0.001
+
+# ── 로그 주기 ────────────────────────────────────────────────
+# steps/epoch ≈ 36 이므로 매 10스텝마다 출력
+log_every: 10

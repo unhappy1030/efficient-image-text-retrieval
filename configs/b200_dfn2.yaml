@@ -1,0 +1,46 @@
+# DFN ViT-B-16 Fine-tuning — 1단계 (전체 데이터셋, lr=2e-5)
+# Usage: cd train && python train_onecycle.py --config ../configs/b200_dfn2.yaml
+
+model_name: ViT-B-16
+pretrained: dfn2b
+model_kwargs:
+  force_quick_gelu: true
+
+# ── 데이터 경로 ────────────────────────────────────────────
+# train_jsonl / val_jsonl 생략 시 {data_root}/splits/all_{train,val}.jsonl 사용
+data_root: /path/to/track1_datasets
+# train_jsonl: /path/to/track1_datasets/splits/all_train.jsonl
+# val_jsonl:   /path/to/track1_datasets/splits/all_val.jsonl
+
+# ── 체크포인트 저장 경로 ───────────────────────────────────
+checkpoint_dir: /path/to/checkpoints/b200-dfn-clip-b16
+
+# ── Mixed Precision ────────────────────────────────────────
+# 'bf16': B200(Blackwell) 권장 — 빠르고 안정적
+# 'fp16': 구형 GPU 호환, loss scaling 필요
+# 'fp32': mixed precision 없음 (느림, 메모리 많이 사용)
+precision: bf16
+
+# ── 이미지 인코더 Freeze ───────────────────────────────────
+freeze_image_encoder: false
+
+# ── 학습 하이퍼파라미터 ────────────────────────────────────
+lr: 2.0e-5
+weight_decay: 0.05
+epochs: 50
+seed: 42
+image_size: 224
+
+# ── 배치 크기 ──────────────────────────────────────────────
+# B200 x2 (183GB x2) — DataParallel로 각 GPU에 batch_size/2 분배
+# CLIP contrastive loss는 배치 클수록 유리
+batch_size: 3350
+val_batch_size: 3350
+num_workers: 32
+
+# ── LR 스케줄러 ────────────────────────────────────────────
+# 'cosine': Linear Warmup → Cosine Decay
+# 'onecycle': OneCycleLR (train_onecycle.py 기본값)
+scheduler: onecycle
+warmup_ratio: 0.05
+min_lr_ratio: 0.001
