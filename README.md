@@ -32,7 +32,7 @@ discussion of practical implications for on-device retrieval.
 **Competition:** 2026 IEEE Low-Power Computer Vision Challenge (LPCVC) Track 1  
 **Leaderboard:** Rank 43 / Best Score 0.5983  
 **GitHub:** https://github.com/unhappy1030/efficient-image-text-retrieval  
-**Demo Video:** [\[YouTube link\]](https://youtu.be/ZHhenfWEXJU)
+**Demo Video:** [\[YouTube link\]](https://youtu.be/HuB3LCaakHE)
 
 ---
 
